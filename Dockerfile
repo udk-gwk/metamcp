@@ -2,11 +2,14 @@
 FROM ghcr.io/astral-sh/uv:debian AS base
 
 # Install Node.js and pnpm directly
-RUN apt-get update && apt-get install -y \
+# udk: Node is copied from the official image so the version is exact (Node.js October 2026
+# security release); upstream installed the newest 20.x from NodeSource, which is end of life.
+COPY --from=node:24.22.1-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24.22.1-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+    && apt-get update && apt-get install -y \
     curl \
-    gnupg \
-    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y nodejs \
     && npm install -g pnpm@10.12.0 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
